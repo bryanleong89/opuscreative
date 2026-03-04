@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPUS — Create What Counts</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #F2EFE7;
+    --black: #0C0C0C;
+    --mid: #1a1a1a;
+    --grey: #6b6b6b;
+    --accent: #FF3C2F;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--black);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+  }
+  .cursor.expand {
+    width: 60px; height: 60px;
+    background: transparent;
+    border: 2px solid var(--black);
+    mix-blend-mode: multiply;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 48px;
+    mix-blend-mode: multiply;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    color: var(--black);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--black);
+    text-decoration: none;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 0; height: 1px;
+    background: var(--black);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px; height: 1px;
+    background: var(--grey);
+  }
+
+  .hero-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 7vw, 96px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--black);
+    margin-bottom: 40px;
+  }
+
+  .hero-headline .line {
+    display: block;
+    overflow: hidden;
+  }
+
+  .hero-headline .line span {
+    display: block;
+    transform: translateY(100%);
+    animation: slideUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .hero-headline .line:nth-child(1) span { animation-delay: 0.4s; }
+  .hero-headline .line:nth-child(2) span { animation-delay: 0.55s; }
+  .hero-headline .line:nth-child(3) span { animation-delay: 0.7s; }
+
+  .hero-headline em {
+    font-style: italic;
+    color: var(--black);
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--grey);
+    max-width: 380px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1s forwards;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--black);
+    text-decoration: none;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.1s forwards;
+  }
+
+  .cta-arrow {
+    width: 44px; height: 44px;
+    border: 1.5px solid var(--black);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .hero-cta:hover .cta-arrow {
+    background: var(--black);
+  }
+
+  .hero-cta:hover .cta-arrow svg path {
+    stroke: var(--cream);
+  }
+
+  /* O LENS — RIGHT SIDE */
+  .hero-right {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    height: 100%;
+  }
+
+  .o-lens-wrapper {
+    position: relative;
+    opacity: 0;
+    animation: fadeIn 1.2s ease 0.8s forwards;
+  }
+
+  .o-lens-container {
+    position: relative;
+    width: 480px;
+    height: 480px;
+  }
+
+  /* The SVG O shape as clip path */
+  .o-lens-clip {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .o-lens-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  /* Gradient reveal images cycling inside O */
+  .o-media {
+    position: absolute;
+    inset: 0;
+    transition: opacity 1.5s ease;
+    opacity: 0;
+  }
+
+  .o-media.active { opacity: 1; }
+
+  .o-media-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.05);
+    transition: transform 8s ease;
+  }
+
+  .o-media.active .o-media-img {
+    transform: scale(1);
+  }
+
+  /* Colour overlays on each image */
+  .o-media:nth-child(1)::after { content: ''; position: absolute; inset: 0; background: rgba(255,60,47,0.15); }
+  .o-media:nth-child(2)::after { content: ''; position: absolute; inset: 0; background: rgba(0,80,200,0.1); }
+  .o-media:nth-child(3)::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.1); }
+
+  /* SVG O shape overlay (the actual letter shape) */
+  .o-svg-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Floating label */
+  .o-label {
+    position: absolute;
+    bottom: -28px;
+    right: 0;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+
+  /* Rotating ring */
+  .o-ring {
+    position: absolute;
+    inset: -24px;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 50%;
+    animation: spin 20s linear infinite;
+  }
+
+  .o-ring-inner {
+    position: absolute;
+    inset: -12px;
+    border: 1px dashed rgba(0,0,0,0.08);
+    border-radius: 50%;
+    animation: spin 14s linear infinite reverse;
+  }
+
+  /* Dot indicators */
+  .o-dots {
+    position: absolute;
+    bottom: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+  }
+
+  .o-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .o-dot.active {
+    background: var(--black);
+    width: 20px;
+    border-radius: 3px;
+  }
+
+  /* SCROLL TEXT */
+  .hero-scroll-label {
+    position: absolute;
+    bottom: 40px;
+    left: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--grey);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.4s forwards;
+  }
+
+  .scroll-line {
+    width: 40px; height: 1px;
+    background: var(--grey);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--black);
+    animation: scrollLine 2s ease 1.8s infinite;
+  }
+
+  /* MARQUEE STRIP */
+  .marquee-strip {
+    background: var(--black);
+    color: var(--cream);
+    padding: 18px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 18s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 32px;
+    padding-right: 32px;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-style: italic;
+    letter-spacing: 0.02em;
+  }
+
+  .marquee-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* BLOB SECTION */
+  .blob-section {
+    padding: 120px 48px;
+    background: var(--cream);
+  }
+
+  .blob-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 80px;
+  }
+
+  .blob-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    max-width: 500px;
+  }
+
+  .blob-title em { font-style: italic; color: var(--grey); }
+
+  .blob-link {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--black);
+    text-decoration: none;
+    border-bottom: 1px solid var(--black);
+    padding-bottom: 2px;
+  }
+
+  .blob-grid {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .blob-item {
+    position: relative;
+    transition: transform 0.4s ease;
+  }
+
+  .blob-item:hover { transform: translateY(-8px) rotate(2deg); }
+  .blob-item:nth-child(even):hover { transform: translateY(-8px) rotate(-2deg); }
+
+  .blob-item svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+
+  .blob-img-wrap {
+    width: 180px;
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .blob-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+
+  .blob-item:hover .blob-img-wrap img { transform: scale(1.08); }
+
+  .blob-label {
+    margin-top: 16px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-align: center;
+  }
+
+  /* MANIFESTO SECTION */
+  .manifesto {
+    background: var(--black);
+    padding: 140px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .manifesto-left {
+    position: relative;
+  }
+
+  .manifesto-opus {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(100px, 18vw, 220px);
+    font-weight: 900;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.15);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .manifesto-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--cream);
+    color: var(--black);
+    padding: 6px 18px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .manifesto-right {
+    color: var(--cream);
+  }
+
+  .manifesto-lines {
+    list-style: none;
+    margin-bottom: 48px;
+  }
+
+  .manifesto-lines li {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 2.2vw, 26px);
+    line-height: 1.5;
+    font-weight: 400;
+    color: rgba(242,239,231,0.7);
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    transition: color 0.3s ease;
+  }
+
+  .manifesto-lines li:hover { color: var(--cream); }
+
+  .manifesto-lines li strong {
+    color: var(--cream);
+    font-weight: 700;
+  }
+
+  .manifesto-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--cream);
+    color: var(--black);
+    padding: 18px 32px;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  .manifesto-cta:hover {
+    background: var(--accent);
+    color: var(--cream);
+  }
+
+  /* KEYFRAMES */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  @keyframes scrollLine {
+    0%   { left: -100%; }
+    100% { left: 100%; }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">OPUS</a>
+  <ul class="nav-links">
+    <li><a href="#">Work</a></li>
+    <li><a href="#">Studio</a></li>
+    <li><a href="#">Values</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Creative &amp; Social Agency</p>
+
+    <h1 class="hero-headline">
+      <span class="line"><span>We don't</span></span>
+      <span class="line"><span>follow the</span></span>
+      <span class="line"><span><em>brief.</em></span></span>
+    </h1>
+
+    <p class="hero-sub">
+      A creative and social agency for brands that want to move culture — not just ride it. Strategy is our backbone. Culture is our playground.
+    </p>
+
+    <a href="#" class="hero-cta">
+      <span>Our Work</span>
+      <span class="cta-arrow">
+        <svg width="16" height="16" fill="none" viewBox="0 0 16 16">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="#0C0C0C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </a>
+  </div>
+
+  <div class="hero-right">
+    <div class="o-lens-wrapper">
+      <div class="o-ring"></div>
+      <div class="o-ring-inner"></div>
+
+      <div class="o-lens-container" id="oLens">
+        <!-- SVG clip applied via clipPath -->
+        <svg width="0" height="0" style="position:absolute">
+          <defs>
+            <clipPath id="oClip" clipPathUnits="objectBoundingBox">
+              <!-- Stylised O path scaled to 0–1 bounding box -->
+              <path d="
+                M0.5,0.04
+                C0.72,0.04 0.96,0.18 0.96,0.5
+                C0.96,0.74 0.82,0.93 0.64,0.97
+                C0.56,0.99 0.5,0.98 0.44,0.96
+                C0.26,0.9 0.04,0.74 0.04,0.5
+                C0.04,0.24 0.24,0.04 0.5,0.04Z
+                M0.5,0.19
+                C0.35,0.19 0.19,0.33 0.19,0.5
+                C0.19,0.67 0.33,0.81 0.5,0.81
+                C0.67,0.81 0.81,0.67 0.81,0.5
+                C0.81,0.33 0.67,0.19 0.5,0.19Z
+              " fill-rule="evenodd"/>
+            </clipPath>
+          </defs>
+        </svg>
+
+        <div class="o-lens-clip" style="clip-path: url(#oClip);">
+          <div class="o-lens-inner">
+            <!-- Slide 1: vibrant light leak -->
+            <div class="o-media active" id="slide0">
+              <div style="width:100%;height:100%;background: linear-gradient(135deg, #ff6b35 0%, #f7c59f 25%, #efefd0 50%, #004e89 75%, #1a936f 100%);"></div>
+            </div>
+            <!-- Slide 2: deep blue culture -->
+            <div class="o-media" id="slide1">
+              <div style="width:100%;height:100%;background: linear-gradient(160deg, #0a0a2e 0%, #1a1a6e 40%, #4a4aae 70%, #8080df 100%);"></div>
+            </div>
+            <!-- Slide 3: warm earth / community -->
+            <div class="o-media" id="slide2">
+              <div style="width:100%;height:100%;background: linear-gradient(120deg, #2c1810 0%, #8B4513 30%, #D2691E 60%, #FF8C00 85%, #FFD700 100%);"></div>
+            </div>
+            <!-- Slide 4: clean B&W energy -->
+            <div class="o-media" id="slide3">
+              <div style="width:100%;height:100%;background: linear-gradient(180deg, #0C0C0C 0%, #3a3a3a 40%, #8a8a8a 70%, #e0e0e0 100%);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inner text reveal on hover -->
+        <div style="
+          position:absolute; inset:0;
+          display:flex; align-items:center; justify-content:center;
+          pointer-events:none;
+          clip-path: url(#oClip);
+        ">
+          <div style="
+            font-family:'Playfair Display',serif;
+            font-size:11px; font-weight:400; font-style:italic;
+            letter-spacing:0.2em; text-transform:uppercase;
+            color:rgba(255,255,255,0.7);
+            text-align:center; line-height:2;
+            padding: 20%;
+          ">
+            Strategy<br>Culture<br>Community
+          </div>
+        </div>
+      </div>
+
+      <div class="o-dots" id="oDots">
+        <div class="o-dot active" onclick="goToSlide(0)"></div>
+        <div class="o-dot" onclick="goToSlide(1)"></div>
+        <div class="o-dot" onclick="goToSlide(2)"></div>
+        <div class="o-dot" onclick="goToSlide(3)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll-label">
+    <span class="scroll-line"></span>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <!-- doubled for seamless loop -->
+    <span class="marquee-item">Create What Counts <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Strategy is our backbone <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Culture is our playground <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Community is our amplifier <span class="marquee-dot"></span></span>
+    <span class="marquee-item">We flip the brief <span class="marquee-dot"></span></span>
+    <span class="marquee-item">No excess. No ego. <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Create What Counts <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Strategy is our backbone <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Culture is our playground <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Community is our amplifier <span class="marquee-dot"></span></span>
+    <span class="marquee-item">We flip the brief <span class="marquee-dot"></span></span>
+    <span class="marquee-item">No excess. No ego. <span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- BLOB SECTION -->
+<section class="blob-section">
+  <div class="blob-header">
+    <h2 class="blob-title">Work that <em>moves</em><br>culture forward</h2>
+    <a href="#" class="blob-link">View all cases</a>
+  </div>
+
+  <div class="blob-grid">
+
+    <div class="blob-item">
+      <div class="blob-img-wrap" style="clip-path: path('M90,10 C130,0 175,15 185,55 C198,100 185,150 165,185 C140,225 90,230 55,210 C20,188 0,145 5,100 C10,55 50,20 90,10 Z');">
+        <div style="width:100%;height:100%;background:linear-gradient(135deg,#ff6b35,#f7c59f);"></div>
+      </div>
+      <p class="blob-label">Brand Strategy</p>
+    </div>
+
+    <div class="blob-item">
+      <div class="blob-img-wrap" style="clip-path: path('M80,5 C120,-5 180,10 188,60 C196,110 175,165 145,195 C110,228 60,228 30,200 C0,172 -5,120 8,75 C20,30 45,15 80,5 Z');">
+        <div style="width:100%;height:100%;background:linear-gradient(160deg,#0a0a2e,#4a4aae);"></div>
+      </div>
+      <p class="blob-label">Social Campaigns</p>
+    </div>
+
+    <div class="blob-item">
+      <div class="blob-img-wrap" style="clip-path: path('M95,8 C135,-2 178,20 186,65 C195,115 178,160 152,192 C122,228 68,232 35,205 C4,180 -2,130 10,82 C22,38 58,18 95,8 Z');">
+        <div style="width:100%;height:100%;background:linear-gradient(120deg,#2c1810,#FF8C00);"></div>
+      </div>
+      <p class="blob-label">Cultural Activations</p>
+    </div>
+
+    <div class="blob-item">
+      <div class="blob-img-wrap" style="clip-path: path('M85,12 C128,0 176,18 185,62 C196,112 180,158 152,190 C118,226 64,228 32,202 C2,178 -3,126 10,80 C22,36 45,24 85,12 Z');">
+        <div style="width:100%;height:100%;background:linear-gradient(180deg,#0C0C0C,#8a8a8a);"></div>
+      </div>
+      <p class="blob-label">Digital Experiences</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="manifesto">
+  <div class="manifesto-left">
+    <div class="manifesto-opus">O</div>
+    <div class="manifesto-badge">Est. 2024</div>
+  </div>
+  <div class="manifesto-right">
+    <ul class="manifesto-lines">
+      <li>Named after a <strong>masterwork</strong> — because the best ideas mean something.</li>
+      <li>We build with <strong>intention</strong>. We create with <strong>heart</strong>.</li>
+      <li>No excess. No ego. <strong>Just purposeful work.</strong></li>
+      <li>Strategy is our backbone.<br><strong>Culture is our playground.</strong></li>
+    </ul>
+    <a href="#" class="manifesto-cta">
+      Create What Counts
+      <svg width="16" height="16" fill="none" viewBox="0 0 16 16">
+        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+
+  document.querySelectorAll('a, button, .o-dot, .blob-item').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+  });
+
+  // O lens slideshow
+  let current = 0;
+  const slides = document.querySelectorAll('.o-media');
+  const dots = document.querySelectorAll('.o-dot');
+
+  function goToSlide(n) {
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+  }
+
+  setInterval(() => {
+    goToSlide((current + 1) % slides.length);
+  }, 3000);
+
+  // Scroll-triggered fade-ins
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.blob-item, .manifesto-lines li').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
